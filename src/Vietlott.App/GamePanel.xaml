@@ -1,0 +1,115 @@
+<UserControl x:Class="Vietlott.App.GamePanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="300" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Cột tham số -->
+        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <GroupBox Header="Tham số chạy" Padding="8">
+                    <StackPanel IsEnabled="{Binding IsIdle}">
+                        <TextBlock Text="Seed đầu" />
+                        <TextBox Text="{Binding SeedStart, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="Seed cuối" />
+                        <TextBox Text="{Binding SeedEnd, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock>
+                            <Run Text="Số seed chạy song song (máy có " /><Run Text="{Binding ProcessorCount, Mode=OneWay}" /><Run Text=" luồng)" />
+                        </TextBlock>
+                        <TextBox Text="{Binding Parallelism, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="X: dừng seed khi đạt số lần không trùng" TextWrapping="Wrap" />
+                        <TextBox Text="{Binding MissLimit, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{Binding ExpectationHint}" TextWrapping="Wrap" Foreground="#555" FontSize="12" />
+                    </StackPanel>
+                </GroupBox>
+
+                <WrapPanel Margin="0,8,0,0">
+                    <Button Content="▶ Chạy" Command="{Binding RunCommand}" FontWeight="SemiBold" />
+                    <Button Content="■ Dừng" Command="{Binding StopCommand}" />
+                </WrapPanel>
+                <ProgressBar Height="16" Value="{Binding Progress, Mode=OneWay}" Maximum="100" />
+                <TextBlock Text="{Binding ProgressText}" TextWrapping="Wrap" Margin="0,6,0,0" />
+
+                <GroupBox Header="Dữ liệu kết quả" Padding="8" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{Binding DataInfo}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                        <WrapPanel>
+                            <Button Content="Nhập CSV…" Command="{Binding ImportCommand}" />
+                            <Button Content="Về dữ liệu gốc" Command="{Binding ResetDataCommand}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="Quy tắc" Padding="8" Margin="0,12,0,0">
+                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="#444">
+                        Đợt 1: vé random được so với toàn bộ kết quả. Trùng ở vị trí p thì vé tiếp theo chỉ so với vị trí p+1, cứ thế tiếp.
+                        Không trùng: +1 lần trượt, quay lại đợt 1 (cùng seed). Chạm kết quả cuối: chuỗi kết thúc.
+                        Trùng = đủ 6 số, không xét thứ tự; Power 6/55 phải trùng cả số đặc biệt.
+                    </TextBlock>
+                </GroupBox>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Cột kết quả -->
+        <TabControl Grid.Column="2">
+            <TabItem Header="Top 100">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="4,4,4,6" LastChildFill="False">
+                        <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" TextWrapping="Wrap"
+                                   Text="Xếp hạng: chuỗi dài hơn trước; cùng độ dài thì chuỗi xuất hiện sớm hơn (lần random nhỏ hơn) trước. Mỗi seed giữ kết quả tốt nhất." />
+                        <Button DockPanel.Dock="Right" Content="Xoá top và thống kê" Command="{Binding ClearResultsCommand}" Margin="8,0,0,0" />
+                    </DockPanel>
+                    <DataGrid ItemsSource="{Binding TopRows}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="#" Binding="{Binding Rank}" />
+                            <DataGridTextColumn Header="Seed - Lần random - Vị trí đầu - Vị trí cuối" Binding="{Binding Summary}" />
+                            <DataGridTextColumn Header="Độ dài chuỗi" Binding="{Binding Length}" />
+                            <DataGridTextColumn Header="Kỳ trùng đầu" Binding="{Binding FirstDraw}" />
+                            <DataGridTextColumn Header="Kỳ trùng cuối" Binding="{Binding LastDraw}" />
+                            <DataGridTextColumn Header="X khi chạy" Binding="{Binding MissLimit, StringFormat={}{0:N0}}" />
+                            <DataGridTextColumn Header="Thời điểm" Binding="{Binding FoundAt}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="Chỉ số so với ngẫu nhiên">
+                <DockPanel Margin="4">
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding StatsSummary}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding Verdict}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,8" />
+                    <TextBlock DockPanel.Dock="Bottom" TextWrapping="Wrap" FontSize="12" Foreground="#555" Margin="0,8,0,0">
+                        Kỳ vọng E(k) = N1 × A(k) / C^k: N1 = số lần random ở đợt 1, A(k) = số bộ kết quả còn đủ k−1 kỳ phía sau, C = số tổ hợp
+                        (Mega 6/45: 8.145.060; Power 6/55 tính cả số đặc biệt: 1.420.494.075).
+                        p-value = xác suất ngẫu nhiên thuần tuý cho ra số chuỗi ≥ thực tế (phân phối Poisson). Tỷ lệ ≈ 1 và p không nhỏ nghĩa là không có quy luật.
+                        Chạy lại seed đã chạy sẽ được cộng dồn lần nữa vào thống kê.
+                    </TextBlock>
+                    <DataGrid ItemsSource="{Binding StatRows}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Độ dài chuỗi ≥ k" Binding="{Binding Length}" />
+                            <DataGridTextColumn Header="Thực tế" Binding="{Binding Observed, StringFormat={}{0:N0}}" />
+                            <DataGridTextColumn Header="Kỳ vọng (ngẫu nhiên)" Binding="{Binding Expected}" />
+                            <DataGridTextColumn Header="Tỷ lệ thực tế / kỳ vọng" Binding="{Binding Ratio}" />
+                            <DataGridTextColumn Header="p-value" Binding="{Binding PValue}" />
+                            <DataGridTextColumn Header="Đánh giá" Binding="{Binding Assessment}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="Dữ liệu kết quả">
+                <DataGrid ItemsSource="{Binding DrawRows}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Vị trí" Binding="{Binding Position}" />
+                        <DataGridTextColumn Header="Kỳ" Binding="{Binding DrawId}" />
+                        <DataGridTextColumn Header="Ngày" Binding="{Binding Date}" />
+                        <DataGridTextColumn Header="Bộ số" Binding="{Binding Numbers}" Width="*" FontFamily="Consolas" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

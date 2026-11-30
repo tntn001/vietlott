@@ -53,7 +53,7 @@ Mức tham khảo: Mega 6/45 trung bình ~40.700 lần random mới trùng 1 k�
 - Đóng gói sẵn 200 kỳ gần nhất mỗi game:
   - Mega 6/45: kỳ #01396 (22/08/2025) → #01595 (29/11/2026).
   - Power 6/55: kỳ #01231 (19/08/2025) → #01430 (28/11/2026).
-- Nguồn: bộ dữ liệu mở [vietvudanh/vietlott-data](https://github.com/vietvudanh/vietlott-data) (thu thập từ vietlott.vn), đã đối chiếu với trang kết quả của vietlott.vn.
+- Nguồn: bộ dữ liệu mở [vietvudanh/vietlott-data](https://github.com/vietvudanh/vietlott-data) (thu thập từ vietlott.vn). Đã đối chiếu thủ công 21 kỳ (16 kỳ Mega liên tiếp #01396–#01411, Mega #01500, #01595; Power #01231, #01300, #01430) với trang kết quả của vietlott.vn: khớp 21/21. Các kỳ còn lại chưa được đối chiếu từng kỳ.
 - **Nhập thêm**: nút "Nhập CSV…" trên từng tab. Mỗi dòng: `draw_id,date,n1,n2,n3,n4,n5,n6` (Power thêm `,special`). Ngày dạng `yyyy-MM-dd` hoặc `dd/MM/yyyy`; chấp nhận dấu `,` `;` hoặc tab; dòng tiêu đề được bỏ qua. Dữ liệu được gộp theo mã kỳ, giữ 200 kỳ mới nhất, lưu ở `%LocalAppData%\VietlottSeedLab\data\`.
 - "Về dữ liệu gốc" bỏ dữ liệu đã nhập, quay lại bộ đóng gói sẵn.
 
